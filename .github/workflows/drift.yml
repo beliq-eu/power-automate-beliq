@@ -1,0 +1,31 @@
+name: Enum drift
+
+# ci.yml runs the same check on every push and pull request. This weekly run catches a change
+# to an enum in the deployed openapi.json while nothing is pushed here.
+# A red run means: run `python scripts/check_api_enums.py`, then offer the new value in
+# Beliq/apiDefinition.swagger.json or give its reason in LEFT_OUT, in a pull request.
+# It reads openapi.json only, which spends no document and needs no API key.
+# GitHub turns this schedule off after 60 days without activity in this public repository.
+on:
+  schedule:
+    - cron: '23 6 * * 1' # Mondays 06:23 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.15'
+
+      - name: Connector enums match the live openapi.json
+        run: python scripts/check_api_enums.py
