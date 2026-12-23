@@ -21,6 +21,14 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Connector definition
         run: python scripts/check_connector.py
+      - name: Tests of the checks
+        run: python -m unittest discover -s tests
+      # Reading openapi.json spends no document and needs no key, so this runs on every
+      # pull request and push. drift.yml runs it weekly for an API change nothing here pushed.
+      - name: Connector enums match the live openapi.json
+        run: python scripts/check_api_enums.py
 
   guard:
     uses: beliq-eu/.github/.github/workflows/guard.yml@33f95405d38befffbc219e5ff7987228f69c652b # main
+    with:
+      source-paths: scripts/

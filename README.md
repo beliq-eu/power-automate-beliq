@@ -52,7 +52,14 @@ and UBL only, whatever the hint says. Widening the two enums changes the
 definition's shape, and so does naming the rest of the API's Validate response,
 such as the badge and ruleset fields. Both wait for the live import under
 [Status and follow-ups](#status-and-follow-ups), the first run of the connector
-in a tenant.
+in a tenant. So do the Factur-X and ZUGFeRD profiles MINIMUM and BASIC, which
+the API also takes for Generate and Convert, and the Romanian RO_CIUS profile of
+Peppol BIS.
+
+`scripts/check_api_enums.py` compares every enum of the definition with the
+API's `openapi.json` on each pull request and push, and every Monday. A value the
+connector leaves out needs its reason in that script, and a reason for a value
+that is no longer left out fails the check too.
 
 How deep beliq's check goes differs by format. The connector types no badge:
 [`GET /v1/rulesets`](https://docs.beliq.eu/api-reference/rulesets/) (no API key
@@ -108,7 +115,8 @@ against the live API.
 ## Status and follow-ups
 
 Done: connector definition, properties, icon, READMEs, two Generate example
-bodies, and CI that checks all of them offline on every pull request.
+bodies, CI that checks all of them offline on every pull request, and a check of
+the definition's enums against the API's `openapi.json`.
 
 Not submitted for certification. A certified connector is reviewed and
 deployed by Microsoft, so beliq waits until its API is stable before it
